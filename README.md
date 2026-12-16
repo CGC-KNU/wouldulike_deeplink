@@ -9,6 +9,14 @@
 - 홈: https://cgc-knu.github.io/wouldulike_deeplink/?type=main
 - 마일리지 이벤트(임시, 지갑/쿠폰함으로 연결): https://cgc-knu.github.io/wouldulike_deeplink/?type=mileage
 - 앱 내 설문: https://cgc-knu.github.io/wouldulike_deeplink/?type=survey&id={설문 코드} (2.6.0 까지의 옛 앱은 설문을 몰라 첫 화면만 열린다)
+- 쿠폰 코드 받기: https://cgc-knu.github.io/wouldulike_deeplink/?type=code&id={쿠폰 코드}&src={출처} (Aether › 쿠폰 코드 발급 목록의 「링크·QR」이 만든다)
+
+## 쿠폰 코드 링크 (인스타 스토리·QR)
+
+- 앱이 있으면 `wouldulike://code/{코드}?src={출처}` 로 연다. 앱이 코드가 채워진 「코드 입력」 창을 열고, 사용자는 「쿠폰 받기」만 누른다. 2.7.0 까지의 옛 앱은 이 링크를 몰라 첫 화면만 열린다.
+- 앱이 없으면 스토어로 바로 보내지 않고 이 페이지(`&noapp=1`)에서 코드를 크게 보여 준다. 「앱 설치하러 가기」를 누르면 코드를 복사한 뒤 스토어로 간다.
+- 코드는 늘 화면에 보인다(인앱 브라우저에서 앱이 안 열릴 때 직접 넣을 수 있게). 서버는 바뀌지 않는다 — 앱 「코드 입력」과 같은 쿠폰 받기 API 를 쓴다.
+- `src` 는 GA4 `deep_link_open.link_source` 로 남는다. 매장 QR 값(`qr`·`sticker`·`poster`·`tent`)은 쓰지 않는다.
 
 ## 매장 QR (스티커·포스터·텐트)
 

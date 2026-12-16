@@ -100,3 +100,32 @@ test("전환일 후에도 src 없는 옛 QR 은 src 없이 웹으로, 매장 아
   assert.strictEqual(c.webUrl, undefined);
   assert.strictEqual(c.fallbackUrl, c.storeUrl);
 });
+
+test("쿠폰 코드 링크: 코드와 출처를 앱으로 넘긴다 (코드는 대문자로)", () => {
+  const i = buildPlan("?type=code&id=ig1216a&src=ig_story", IOS, AFTER);
+  assert.strictEqual(i.deeplink, "wouldulike://code/IG1216A?src=ig_story");
+  assert.strictEqual(i.couponCode, "IG1216A");
+  assert.strictEqual(i.noApp, false);
+  const a = buildPlan("?type=code&id=IG1216A&src=code_qr", ANDROID, AFTER);
+  assert.ok(a.androidIntent.startsWith("intent://code/IG1216A?src=code_qr#Intent;scheme=wouldulike;"));
+  assert.strictEqual(buildPlan("?type=code&id=IG1216A", IOS).deeplink, "wouldulike://code/IG1216A");
+});
+
+test("쿠폰 코드 링크: 앱이 없으면 스토어가 아니라 코드를 보여 주는 이 페이지로", () => {
+  const want = "https://cgc-knu.github.io/wouldulike_deeplink/?type=code&id=IG1216A&src=ig_story&noapp=1";
+  const i = buildPlan("?type=code&id=IG1216A&src=ig_story", IOS, AFTER);
+  assert.strictEqual(i.fallbackUrl, want);
+  assert.match(i.storeUrl, /apps\.apple\.com/);
+  const a = buildPlan("?type=code&id=IG1216A&src=ig_story", ANDROID, AFTER);
+  assert.match(a.androidIntent, new RegExp("S\\.browser_fallback_url=" + encodeURIComponent(want).replace(/[.?*+^$()|[\]\\]/g, "\\$&") + ";end$"));
+  const back = buildPlan("?type=code&id=IG1216A&src=ig_story&noapp=1", ANDROID, AFTER);
+  assert.strictEqual(back.noApp, true);
+  assert.strictEqual(back.couponCode, "IG1216A");
+});
+
+test("쿠폰 코드 링크: 코드가 없거나 이상하면 앱 첫 화면, 코드 화면 아님", () => {
+  assert.strictEqual(buildPlan("?type=code", IOS).deeplink, "wouldulike://");
+  assert.strictEqual(buildPlan("?type=code&id=A%2F..%2Fb", IOS).deeplink, "wouldulike://");
+  assert.strictEqual(buildPlan("?type=code", IOS).couponCode, undefined);
+  assert.strictEqual(buildPlan("?type=coupons&src=ig_story", IOS).couponCode, undefined);
+});

@@ -9,10 +9,17 @@
     a.btn { display: block; margin: 12px auto; max-width: 280px; padding: 14px; border-radius: 12px; background: #4f46e5; color: #fff; text-decoration: none; font-weight: 700; }
     a.sub { background: #eef2ff; color: #4f46e5; }
     p { color: #6b7684; }
+    #code { display: none; max-width: 300px; margin: 8px auto 20px; padding: 18px 16px; border-radius: 16px; background: #f6f7ff; }
+    #code small { display: block; color: #6b7684; font-size: 13px; }
+    #code b { display: block; margin: 6px 0 10px; font: 800 28px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .06em; color: #312e81; word-break: break-all; }
+    #code button { font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #fff; color: #4f46e5; font-weight: 700; }
+    #howto { display: none; max-width: 300px; margin: 0 auto 8px; font-size: 14px; line-height: 1.6; }
   </style>
 </head>
 <body>
   <p id="msg">앱을 여는 중...</p>
+  <div id="code"><small>쿠폰 코드</small><b id="codeText"></b><button type="button" id="copy">코드 복사</button></div>
+  <p id="howto">앱을 설치하고 로그인한 뒤 <b>마이 › 코드 입력하기</b>에 이 코드를 넣으면 쿠폰을 받아요.</p>
   <a id="open" class="btn" style="display:none">우주라이크 앱 열기</a>
   <a id="store" class="btn sub" style="display:none">앱 설치하러 가기</a>
   <a id="web" class="btn sub" style="display:none">앱 없이 웹에서 스탬프 적립하기</a>
@@ -33,7 +40,31 @@
       webBtn.style.display = "block";
     }
 
-    if (plan.platform === "android") {
+    // 쿠폰 코드 링크는 코드를 늘 보여 준다. 앱이 안 열리거나(옛 버전·인앱 브라우저) 앱이 없어도 직접 넣을 수 있게.
+    if (plan.couponCode) {
+      document.getElementById("codeText").textContent = plan.couponCode;
+      document.getElementById("code").style.display = "block";
+      var copyBtn = document.getElementById("copy");
+      function copyCode() {
+        var done = function () { copyBtn.textContent = "복사됨"; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(plan.couponCode).then(done, function () {});
+        }
+      }
+      copyBtn.addEventListener("click", copyCode);
+      // 스토어로 가기 전에 코드를 복사해 두면 설치 뒤 붙여 넣기만 하면 된다.
+      storeBtn.addEventListener("click", copyCode);
+    }
+
+    if (plan.couponCode && plan.noApp) {
+      // 앱을 못 열고 돌아온 화면: 다시 앱을 열려고 하지 않고 코드와 설치 안내만 둔다.
+      msg.textContent = "앱이 없으면 설치한 뒤 이 코드를 넣어 주세요.";
+      document.getElementById("howto").style.display = "block";
+      // 이 화면에 온 사람은 앱이 없을 가능성이 높다 — 설치를 앞에, 앱 열기는 옅게.
+      storeBtn.className = "btn";
+      openBtn.className = "btn sub";
+      openBtn.parentNode.insertBefore(storeBtn, openBtn);
+    } else if (plan.platform === "android") {
       // intent:// 가 앱 열기와 "앱 없으면 Play 스토어"를 함께 처리한다.
       window.location.href = plan.androidIntent;
     } else if (plan.platform === "ios") {
