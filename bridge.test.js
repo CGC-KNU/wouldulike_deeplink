@@ -112,7 +112,7 @@ test("쿠폰 코드 링크: 코드와 출처를 앱으로 넘긴다 (코드는 �
 });
 
 test("쿠폰 코드 링크: 앱이 없으면 스토어가 아니라 코드를 보여 주는 이 페이지로", () => {
-  const want = "https://cgc-knu.github.io/wouldulike_deeplink/?type=code&id=IG1216A&src=ig_story&noapp=1";
+  const want = "https://link.wouldulike.kr/?type=code&id=IG1216A&src=ig_story&noapp=1";
   const i = buildPlan("?type=code&id=IG1216A&src=ig_story", IOS, AFTER);
   assert.strictEqual(i.fallbackUrl, want);
   assert.match(i.storeUrl, /apps\.apple\.com/);
