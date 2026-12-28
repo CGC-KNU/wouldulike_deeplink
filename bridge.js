@@ -14,7 +14,7 @@ var WEB_STAMP_BASE = "https://wouldulike-experience.vercel.app";
 var WEB_STAMP_START = new Date("2026-11-16T00:00:00+09:00");
 
 // 이 페이지 자신의 주소. 쿠폰 코드 링크에서 앱이 없을 때 코드를 보여 줄 화면(noapp=1)으로 되돌아온다.
-var BRIDGE_URL = "https://cgc-knu.github.io/wouldulike_deeplink/";
+var BRIDGE_URL = "https://link.wouldulike.kr/";
 
 // 화면(type) → wouldulike:// 뒤의 경로. 모르는 type 은 앱 첫 화면.
 function resolvePath(type, id) {
